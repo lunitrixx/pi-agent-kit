@@ -1,12 +1,11 @@
 {
-  description = "Dev environment of pi-agent-kit: the shared headfirst-msp/nix-base modules plus Node.js and the package checks";
+  description = "Dev environment of pi-agent-kit: the shared nixified/nix-base modules plus Node.js and the package checks";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-    nix-base.url = "git+ssh://forgejo@git.headfirst.cloud/headfirst-msp/nix-base";
-    nix-base.inputs.nixpkgs.follows = "nixpkgs";
+    nix-base.url = "git+ssh://forgejo@git.headfirst.cloud/nixified/nix-base";
+    # One nixpkgs and one flake-parts for every repository: they move only when nix-base is updated.
+    nixpkgs.follows = "nix-base/nixpkgs";
+    flake-parts.follows = "nix-base/flake-parts";
   };
 
   outputs =

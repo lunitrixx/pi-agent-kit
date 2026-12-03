@@ -1,7 +1,7 @@
 # Follow nix-base for nixpkgs
 
 Agent profile: claude-haiku
-Status: running
+Status: review
 
 ## Goal and non-goals
 
@@ -67,10 +67,69 @@ fragment), this plan.
 ## Progress log
 
 - 2026-12-02: plan written by the orchestrator (requester: every repository follows nix-base).
+- 2026-12-03: step 1 (research) from `flake.lock` of this branch (nix-base not readable, see below):
+  - Root inputs: `nixpkgs` = `github:NixOS/nixpkgs/nixos-26.05` (lock node `nixpkgs_2`, rev `ac588ef1`), no follows
+    of its own; `flake-parts` (`nixpkgs-lib` follows `nixpkgs`); `nix-base` (rev `2b316907`, branch main) with
+    `nix-base.inputs.nixpkgs.follows = "nixpkgs"` (the reverse of the design, to be removed).
+  - Inputs of nix-base as the lock records them: `flake-parts`, `git-hooks`, `llm-agents`, `lunitrixx`, `nixpkgs`
+    (overridden by the root), `nixpkgs-unstable` (`NixOS/nixpkgs` nixos-unstable, rev `f4a03c00`), `treefmt-nix`.
+    No `systems` input of nix-base is recorded here; the root has `systems` only through `flake-parts`/`llm-agents`.
+  - Other nodes with their own nixpkgs: `llm-agents`, `bun2nix`, `treefmt-nix` (via `llm-agents`), `git-hooks`,
+    `lunitrixx` (follows `nix-base/nixpkgs`). The lock also holds `nixpkgs` (nixpkgs-unstable branch, used by
+    `llm-agents` through nix-base) besides the root `nixpkgs_2`.
+  - The lock's nix-base node shows `nixpkgs -> [nixpkgs]` only because the root overrides it; nix-base's own
+    `nixpkgs` input (its `flake.nix` on main) is unknown from here.
+- 2026-12-03: blocked. `ssh://forgejo@git.headfirst.cloud/headfirst-msp/nix-base` cannot be fetched:
+  `Forgejo: Cannot find repository: headfirst-msp/nix-base` (for `git ls-remote` too, and for
+  `headfirst-msp/pi-agent-kit`). The SSH login succeeds (user bbraun, key `id_ed25519_lunitrixx_git`, forced for
+  `git.headfirst.cloud` by `~/.ssh/config`). Consequences: `nix flake metadata` works offline but `nix flake archive`,
+  `nix eval`, `nix flake update nix-base`, `nix flake lock`, `nix develop` and `nix flake check` all fail. Steps 2 and
+  3 cannot run; the nixpkgs follow change is not made, `flake.nix` and `flake.lock` are unchanged.
+- 2026-12-03: done without nix-base (independent of the fetch):
+  - `AGENTS.md`: "Orga wiki" section replaced by the addendum text, with the two reading-order bullets first;
+    the language block reads the rule with `orga-wiki show standards/language-code-and-git.md`.
+  - `secretspec.toml`: `FORGEJO_TOKEN` removed. The file keeps its optional provider keys, so it is not deleted.
+  - `docs/SECRETS.md`: `FORGEJO_TOKEN` row, MCP bullet and the `.mcp.json` description removed; the shared-reference
+    paragraph is generic.
+  - `README.md`: the Forgejo MCP row removed; `secrets-setup` description no longer names the Forgejo token.
+  - `grep -rni mcp` leaves only the Pi/Claude `.mcp.json` mentions that nix-base generates and the pi MCP adapter.
+  - Not done, waiting for the lock: the `follows-nix-base` flake check, its Boundaries rule in `AGENTS.md`,
+    `AGENTS.md` line 9 (`nixos-26.05` in the stack line), the hash recomputation, the changelog question (the branch
+    is `chore`; no fragment is needed unless the owner calls the change user-facing).
+- 2026-12-03: access resolved by the requester: nix-base is `git+ssh://forgejo@git.headfirst.cloud/nixified/nix-base`
+  (`git ls-remote` works; `main` at `f9b259ec`). Open question 1 is answered; question 2 is moot (the update was made).
+- 2026-12-03: nix-base update: `flake.nix` input URL changed to `nixified/nix-base`; `nix flake update nix-base`
+  (only that node) moved nix-base to `f9b259e`, whose `nixpkgs` is `nixos-unstable` (locked `c5553051`, 2026-12-01).
+  The nix-base `main` already ships the follow check (`modules/follows.nix`, `modules/follows-nix-base.jq`), the
+  orga-wiki command and the boundary rule; the rule text in `AGENTS.md` follows its wording.
+- 2026-12-03: `flake.nix`: `nixpkgs.follows = "nix-base/nixpkgs"`, `flake-parts.follows = "nix-base/flake-parts"`;
+  own `nixpkgs.url`, `flake-parts.inputs.nixpkgs-lib` and `nix-base.inputs.nixpkgs.follows` removed. `nix flake lock`
+  then removed the own nixpkgs pin (nixos-26.05, `ac588ef1`) and the `nixpkgs-lib` follow. `flake.lock` holds one
+  nixpkgs node (nixos-unstable); `nixpkgs-test-composer` is not in the lock. `nix flake metadata`: root
+  `nixpkgs -> [nix-base, nixpkgs]`, `flake-parts -> [nix-base, flake-parts]`.
+- 2026-12-03: `follows-nix-base` (from nix-base) passes on the new lock and fails on the old one (`jq -f
+  modules/follows-nix-base.jq` lists `nixpkgs` and `flake-parts`). No own check was added: the module provides it.
+- 2026-12-03: hashes: this repository has no fixed-output hash (no vendorHash, npmDepsHash or cargoHash in the
+  flake), so none was recomputed.
+- 2026-12-03: docs: the nix-base address changed to `nixified/nix-base` in `AGENTS.md`, `README.md`,
+  `docs/SECURITY.md`, `docs/SECRETS.md` and `docs/design-docs/0001-nix-base-dev-shell.md`. The "Orga wiki" section
+  is the nix-base README block word for word, with the two reading-order bullets first. The Boundaries rule is added.
+  The stack line names nixos-unstable.
+- 2026-12-03: verification: `nix flake check -L` exit 0 (treefmt, pi-manifest, skills, follows-nix-base, prek with
+  all hooks); `nix develop -c true` and `nix develop -c prek run --all-files` pass; `nix fmt` changes nothing. No
+  Playwright or browser check applies (no visible UI). The shell entry installed the git hooks in the shared
+  `.git/hooks` of the main checkout (the legacy `pre-commit` was kept as `pre-commit.legacy`, which prek also runs).
+- 2026-12-03: plan completed; status `review`. Pending the commit and the push on this branch.
 
 ## Open questions
 
-None.
+1. **Who has to answer:** the requester and the Forgejo admin of `git.headfirst.cloud`. The account behind the SSH
+   key cannot read `headfirst-msp/nix-base` (and not `headfirst-msp/pi-agent-kit`). Which account or key should the
+   sandbox use, or who grants read access? Without it no step of this plan can be run here.
+2. **Who has to answer:** the requester. If nix-base cannot be fetched in time, should the follow change still be
+   made against the nix-base revision in the lock (`2b316907`)? That revision still carries nixos-26.05 (addendum
+   2026-12-02), so the result would keep 26.05 and not reach nixos-unstable. Recommendation: do not, wait for the
+   access and the update.
 
 ## Addendum 2026-12-02 (requester): enforce the rule and document it
 

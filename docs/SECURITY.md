@@ -9,7 +9,7 @@
 - Example values in `.env.example`, docs and config samples are placeholders such as `<db-password>`,
   `${DB_PASSWORD}` or `changeme`, never values that look real such as `secret123`.
 - The `betterleaks` git hook scans every commit for secrets (rules and skipped paths: README of
-  `headfirst-msp/nix-base`). It skips `tests/`, `test/` and `vendor/`, so fake credentials belong
+  `nixified/nix-base`). It skips `tests/`, `test/` and `vendor/`, so fake credentials belong
   in test directories, and real ones belong nowhere in the repository.
 - Report security findings in the issue tracker with the label `Kind/Security`.
   Do not describe exploit details in public places.
