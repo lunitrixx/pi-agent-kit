@@ -1,7 +1,7 @@
 # Follow nix-base for nixpkgs
 
 Agent profile: claude-haiku
-Status: queued
+Status: running
 
 ## Goal and non-goals
 
