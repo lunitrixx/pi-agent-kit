@@ -6,7 +6,7 @@ Map of this repository for AI coding agents. Keep this file short. Details live 
 
 - Name: `lunitrixx-pi-agent-kit`
 - Purpose: Pi-native toolkit of extensions, skills and a theme for the pi coding agent, published on npm as `@lunitrixx/pi-agent-kit`.
-- Stack: TypeScript ES modules loaded by pi without a build step, Markdown skills, a JSON theme; npm 11 workspaces (`extensions/*`, `package-lock.json` v3); Node.js 24 from nixpkgs `nixos-26.05` in the dev shell; peer dependencies `@earendil-works/pi-coding-agent`, `pi-ai` and `pi-tui` (0.80.2 in the lock file), `typebox` 1.3, `zod` 4.4. Package version 0.4.0.
+- Stack: TypeScript ES modules loaded by pi without a build step, Markdown skills, a JSON theme; npm 11 workspaces (`extensions/*`, `package-lock.json` v3); Node.js 24 from nixpkgs (nixos-unstable, followed from nix-base) in the dev shell; peer dependencies `@earendil-works/pi-coding-agent`, `pi-ai` and `pi-tui` (0.80.2 in the lock file), `typebox` 1.3, `zod` 4.4. Package version 0.4.0.
 
 ## Commands
 
@@ -49,16 +49,19 @@ Map of this repository for AI coding agents. Keep this file short. Details live 
 ## Orga wiki (shared knowledge)
 
 Shared standards and decisions across all projects live in the Forgejo repo
-`headfirst-msp/orga-wiki-en`. Access it only through the MCP server `forgejo`.
-Do not clone it, and do not assume a local path.
+`headfirst-msp/orga-wiki-en`. Read and change it only with `orga-wiki`, the command of the nix-base dev shell.
+Do not clone it and do not assume a local path: the command keeps the one clone of this machine.
 
-- Read `index.md` at the wiki root first, then only the pages you need.
-- Read the wiki's `AGENTS.md` before proposing a change. Its rules override anything here.
-- To propose a change: create a branch `wiki/<topic>` from `main`, write the page, update
-  `index.md` and `CHANGELOG.md` on the same branch, open a pull request against `main` only after
-  the user confirms, and return its URL. Never write to `main`.
+- Read this repository's own docs first (`AGENTS.md`, `docs/`), then the orga wiki with `orga-wiki`. The repository's docs win for this project; the wiki holds what applies to every project.
+- Write what applies to every project into the orga wiki (`orga-wiki edit`); write what applies only to this project into this repository's docs. Never duplicate one in the other.
+- Read `orga-wiki index` first, then only the pages you need: `orga-wiki show <page>`. Search with `orga-wiki grep <pattern>`.
+- Read the wiki's `AGENTS.md` (`orga-wiki show AGENTS.md`) before proposing a change. Its rules override anything here.
+- To propose a change: `orga-wiki edit <topic>` prints the path of a worktree on the branch `wiki/<topic>`, cut from
+  `main`. Write the page there, update `index.md` and add the changelog fragment on the same branch, and commit.
+  Open the pull request with `orga-wiki submit <topic> "<title>"` only after the user confirms, and return its URL.
+- Never write to `main` of the wiki, not with `orga-wiki` and not with git.
 - Write only what applies beyond this project. Project-specific details stay in `docs/`.
-- If the `forgejo` MCP server is not available, tell the user. Do not fall back to a clone.
+- If `orga-wiki` is not available, tell the user. Do not fall back to a clone or to a local path.
 
 ## Plans, skills and tools
 
@@ -67,7 +70,7 @@ Do not clone it, and do not assume a local path.
 - Plans and skills never open with a role line such as "You are an expert in ...". State the purpose and the procedure directly.
 - Skills are written once in `.agents/skills/<name>/SKILL.md`. `nix develop` links each skill directory into `.claude/skills/` on shell entry. An edit of a skill is visible at once; a new skill needs a new shell entry.
 - Some skills are adapted copies of upstream skills. Before changing or updating one, read `.agents/skills/THIRD_PARTY.md`.
-- Pi and Claude Code are installed by `nix develop` through the shared base `headfirst-msp/nix-base` (input `nix-base` in `flake.nix`). `.pi/settings.json` and `.claude/` are generated and not committed. Personal Pi settings go to `~/.pi/agent/settings.json`, personal Claude settings to `.claude/settings.local.json`.
+- Pi and Claude Code are installed by `nix develop` through the shared base `nixified/nix-base` (input `nix-base` in `flake.nix`). `.pi/settings.json` and `.claude/` are generated and not committed. Personal Pi settings go to `~/.pi/agent/settings.json`, personal Claude settings to `.claude/settings.local.json`.
 
 ## Time tracking
 
@@ -80,6 +83,7 @@ Agents have no Clockodo access, so they record the time of their work in `timesh
 
 ## Boundaries
 
+- nixpkgs, flake-parts, treefmt-nix and git-hooks follow nix-base (`<input>.follows = "nix-base/<input>"`). Never add an own nixpkgs input or pin; the check `follows-nix-base` enforces it. This rule is permanent and is never changed: that every repository builds with the same nixpkgs is one of the reasons NixOS is used at all.
 - Never commit to `main`. Branches: `feat/<topic>` or `fix/<topic>`.
 - Delete a branch once its pull request is merged: on Forgejo (`fj pr merge ... -d` or the checkbox in the merge dialog) and locally (`git branch -d <branch>`, `git fetch --prune`).
 - Never commit secrets. `.env` is never read into docs or commits.
@@ -122,8 +126,8 @@ German, rewrite it in English first.
 
 This block is binding on its own. The full canonical rule, with the detailed scope,
 lives in `headfirst-msp/orga-wiki-en` at `standards/language-code-and-git.md`. Read it
-via the MCP server `forgejo` (`get_file_contents`) when it is available. If it is
-not, follow this block anyway and tell the user.
+with `orga-wiki show standards/language-code-and-git.md`. If the command is not
+available, follow this block anyway and tell the user.
 
 ## Writing and comments (mandatory)
 

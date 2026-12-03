@@ -7,9 +7,9 @@
 
 The template got its dev shell from devenv and the shared base `headfirst-msp/devenv-base`. The org replaces
 devenv with Nix flakes: every headfirst.cloud app is a flake, and two Nix entry points with two lock files
-and two nixpkgs pins drift apart. `headfirst-msp/nix-base` provides the same dev shell, git hooks, agent
+and two nixpkgs pins drift apart. `nixified/nix-base` provides the same dev shell, git hooks, agent
 files, SecretSpec setup and changelog tooling as flake-parts modules. The decision and its sources are in
-nix-base design record 0001 (`docs/design-docs/0001-flakes-replace-devenv.md` in `headfirst-msp/nix-base`).
+nix-base design record 0001 (`docs/design-docs/0001-flakes-replace-devenv.md` in `nixified/nix-base`).
 
 ## Decision
 

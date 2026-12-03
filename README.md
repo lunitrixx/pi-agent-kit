@@ -71,11 +71,11 @@ secret handling with SecretSpec.
 ### Getting started
 
 1. Install [Nix](https://nixos.org/download/) with flakes enabled (`experimental-features = nix-command flakes`
-   in `nix.conf`) and an SSH key that can read `headfirst-msp/nix-base` on `git.headfirst.cloud`. In the
+   in `nix.conf`) and an SSH key that can read `nixified/nix-base` on `git.headfirst.cloud`. In the
    repository run `nix develop`. Optional: [nix-direnv](https://github.com/nix-community/nix-direnv) with
    `use flake` in a personal `.envrc` enters the shell on `cd` and caches it.
 2. Run `secrets-setup` once: it signs in to OpenBao, sets the keyring as default provider and asks for
-   your Forgejo token. Details: `docs/SECRETS.md`.
+   the secrets declared in `secretspec.toml` that are missing. Details: `docs/SECRETS.md`.
 3. Install the workspaces: `npm ci`.
 4. Try a skill without installing the package: `pi --skill skills/<name>`. To load the whole checkout in
    your own pi, run `pi install .`; it adds the checkout to your global pi settings, so the branch you have
@@ -89,7 +89,7 @@ There is no build step: pi loads `extensions/*/src/extension.ts` directly. How t
 ### What the dev shell provides
 
 The dev shell is the output `devShells.default` of `flake.nix`, and everything is pinned in `flake.lock`.
-The tools come from the shared base repository `headfirst-msp/nix-base` (input `nix-base`, imported as
+The tools come from the shared base repository `nixified/nix-base` (input `nix-base`, imported as
 `inputs.nix-base.flakeModules.default`). This repository adds `git`, Node.js 24 and the checks
 `pi-manifest` and `skills`.
 
@@ -97,7 +97,6 @@ The tools come from the shared base repository `headfirst-msp/nix-base` (input `
 | :--- | :--- | :--- |
 | Pi | `agents` (`llm-agents`, package `pi`) | |
 | Claude Code | `agents` (`llm-agents`, package `claude-code`) | |
-| Forgejo MCP server | `agents` (`lunitrixx`, `mcp.forgejo-mcp`) | Registered for both agents in `.mcp.json` |
 | OpenBao CLI and scripts | `secrets` | `bao`, `bao-login`, `secrets-setup`, see `docs/SECRETS.md` |
 | SecretSpec | `secrets` | Provides the secrets declared in `secretspec.toml` |
 | Git hooks | `git-hooks` | prek with markdownlint, lychee (offline link check), no em dash, betterleaks (secret scan), no commit on `main` |
