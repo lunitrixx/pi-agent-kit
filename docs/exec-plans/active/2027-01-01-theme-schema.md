@@ -1,7 +1,7 @@
 # The theme loads in Pi 1.10
 
 Agent profile: claude-haiku
-Status: queued
+Status: running
 
 ## Goal and non-goals
 
