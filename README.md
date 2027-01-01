@@ -43,7 +43,7 @@ Install `pi-subagents` for the `subagent` tool (see companion packages above).
 
 ### Theme
 
-`/theme lunitrixx`: dark amber theme with nerd font symbols.
+`/theme lunitrixx`: dark amber theme.
 
 ## Optional companion packages
 
