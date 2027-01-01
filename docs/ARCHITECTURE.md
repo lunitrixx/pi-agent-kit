@@ -48,11 +48,15 @@ together with the frontmatter.
 
 ### Theme
 
-pi validates a theme against the token list built into the running pi version. Since pi 1.3 that schema
-has `additionalProperties: false`: tokens of other harnesses (for example `statusLine*`, `pythonMode`, a
-`symbols` block) make the whole theme invalid ("Invalid theme", `/<token>: schema is false`), and pi 1.3
-requires `scrollbarTrack`, `scrollbarThumb`, `searchMatchBg`, `searchMatchText` and `thinkingMax` without a
-fallback. Validate a theme change against the pi that runs it, not against a published schema URL.
+pi validates a theme against the token list built into the running pi version. That schema is strict: a key
+the version does not know (for example `statusLine*`, `pythonMode` or a `symbols` block, which other harnesses
+use) makes the whole theme invalid ("Invalid theme", `/<token>: schema is false`), and pi falls back to the
+system theme. The theme's `$schema` is `https://pi.dev/schemas/theme.schema.json`, the URL in the theme
+documentation of pi 1.10. Pi 1.10 takes 56 colour tokens; `scrollbarTrack`, `scrollbarThumb`, `searchMatchBg`,
+`searchMatchText` and `thinkingMax` are optional. `checks.themes` in `flake.nix` checks every theme against
+these lists and against the variable references. It does not start pi: after a theme change, check the theme
+in the pi that runs it with `pi --theme themes/lunitrixx.json --use-theme lunitrixx` in an interactive terminal,
+where an invalid theme is reported at startup.
 
 A theme with the same name in the user's pi agent directory wins over the packaged one and is reported as
 a collision. The kit's copy is the source; a duplicate in the agent directory is removed.
