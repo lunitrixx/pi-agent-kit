@@ -85,7 +85,9 @@ Agents have no Clockodo access, so they record the time of their work in `timesh
 
 - nixpkgs, flake-parts, treefmt-nix and git-hooks follow nix-base (`<input>.follows = "nix-base/<input>"`). Never add an own nixpkgs input or pin; the check `follows-nix-base` enforces it. This rule is permanent and is never changed: that every repository builds with the same nixpkgs is one of the reasons NixOS is used at all.
 - Never commit to `main`. Branches: `feat/<topic>` or `fix/<topic>`.
-- Delete a branch once its pull request is merged: on Forgejo (`fj pr merge ... -d` or the checkbox in the merge dialog) and locally (`git branch -d <branch>`, `git fetch --prune`).
+- Delete a branch at once when its pull request is merged or closed: on the forge (`fj pr merge ... -d`, `gh pr merge --delete-branch`
+  or the checkbox in the merge dialog) and locally (`git branch -d <branch>`, `git fetch --prune`). A branch whose plan or work was
+  replaced goes in the same session as its replacement. Only `main`, `backup/main-<date>` and open bot branches stay.
 - Never commit secrets. `.env` is never read into docs or commits.
 - Never bypass git hooks (`--no-verify`, `-n`) on commit or push. When a hook fails, fix the cause. A false positive of the secret scan is silenced with a `betterleaks:allow` comment or an entry in `.betterleaksignore`, and only after the user confirms it is not a secret.
 - Secrets are declared in `secretspec.toml` and provided by SecretSpec from each person's own store. Never write a secret value into the repository, and never read it out of the environment into files, logs or replies.
